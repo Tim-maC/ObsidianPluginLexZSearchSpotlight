@@ -1,0 +1,114 @@
+/* Search Spotlight. Colours come from custom properties on <html>; switches are classes on <body>. */
+
+/* Hits in the editor */
+.lss-find-match {
+	background-color: var(--lss-find-bg);
+	border-radius: 2px;
+}
+.lss-sel-match {
+	background-color: var(--lss-sel-bg);
+	border-radius: 2px;
+}
+/* The selected text itself: same colour as its occurrences, so the native selection colour is cleared on it */
+.markdown-source-view .cm-content .lss-sel-self::selection,
+.markdown-source-view .cm-content .lss-sel-self *::selection {
+	background-color: transparent !important;
+}
+
+/* Text that is both a search hit and an occurrence of the selection: one blended colour */
+body.lss-mix-overlap .lss-find-match .lss-sel-match,
+body.lss-mix-overlap .lss-sel-match .lss-find-match {
+	background-color: var(--lss-overlap-bg);
+}
+
+/* Contour around hits. Obsidian rings the current hit itself (.obsidian-search-match-highlight);
+   the plugin restyles that ring, or removes it, and can draw the same contour around every hit. */
+body.lss-contour-on .cm-s-obsidian span.obsidian-search-match-highlight {
+	box-shadow: none;
+	outline: var(--lss-contour-width) var(--lss-contour-style) var(--lss-contour-color);
+	outline-offset: 1px;
+}
+body.lss-contour-off .cm-s-obsidian span.obsidian-search-match-highlight {
+	box-shadow: none;
+	outline: none;
+}
+body.lss-contour-all .markdown-source-view .lss-find-match {
+	outline: var(--lss-contour-width) var(--lss-contour-style) var(--lss-contour-color);
+	outline-offset: 1px;
+}
+
+/* Hits in Outline headings (CSS Custom Highlight API) */
+::highlight(lss-outline) {
+	background-color: var(--lss-outline-bg);
+	color: var(--text-normal);
+}
+
+/* Wider scrollbars. Setting --scrollbar-width covers Obsidian's default theme; the direct width rule (with
+   priority) covers themes such as Minimal that fix the width in pixels. Only for styled scrollbars, where the
+   theme already draws the thumb; native scrollbars are left alone. */
+body.lss-widen-note .markdown-source-view {
+	--scrollbar-width: var(--lss-scrollbar-width);
+}
+body.lss-widen-note.styled-scrollbars .markdown-source-view ::-webkit-scrollbar {
+	width: var(--lss-scrollbar-width) !important;
+}
+body.lss-widen-outline .workspace-leaf-content[data-type="outline"] {
+	--scrollbar-width: var(--lss-outline-scrollbar-width);
+}
+body.lss-widen-outline.styled-scrollbars .workspace-leaf-content[data-type="outline"] ::-webkit-scrollbar {
+	width: var(--lss-outline-scrollbar-width) !important;
+}
+
+/* Scrollbar thumb: closer to a rectangle, with slightly rounded corners */
+body.lss-square-thumb.styled-scrollbars .markdown-source-view ::-webkit-scrollbar-thumb,
+body.lss-square-thumb.styled-scrollbars .workspace-leaf-content[data-type="outline"] ::-webkit-scrollbar-thumb {
+	border-radius: var(--lss-thumb-radius) !important;
+}
+
+/* Hit marks laid over a scrollbar; clicks pass through */
+.lss-marks {
+	position: absolute;
+	pointer-events: none;
+	z-index: 5;
+}
+.lss-marks canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.lss-marks-host {
+	position: relative;
+}
+
+/* Other plugins that colour selection occurrences on top of ours (currently: Occura's .found-occurrence) */
+body.lss-hide-other-selection .markdown-source-view .found-occurrence {
+	background-color: transparent !important;
+}
+
+/* Hex field next to each colour picker in the settings */
+.lss-hex-input {
+	width: 7.5em;
+	font-family: var(--font-monospace);
+}
+.lss-hex-input.lss-invalid {
+	border-color: var(--text-error);
+}
+
+/* Obsidian's own highlighting: vault search hits in the opened note */
+body.lss-native-vault-off .markdown-source-view .is-flashing {
+	background-color: transparent !important;
+	mix-blend-mode: normal;
+}
+body.lss-native-vault-recolour .markdown-source-view .is-flashing {
+	background-color: var(--lss-find-bg) !important;
+	mix-blend-mode: normal;
+}
+
+/* Obsidian's own highlighting: Outline filter matches */
+body.lss-native-outline-off .workspace-leaf-content[data-type="outline"] .suggestion-highlight {
+	background-color: transparent;
+	font-weight: inherit;
+}
+body.lss-native-outline-recolour .workspace-leaf-content[data-type="outline"] .suggestion-highlight {
+	background-color: var(--lss-outline-bg);
+}
