@@ -1,6 +1,6 @@
 {
 	"name": "lexz-search-spotlight",
-	"version": "0.1.4",
+	"version": "1.0.0",
 	"description": "Highlight every search hit and selected word in a note, mark the hits on a wider scrollbar, and show them in the outline.",
 	"main": "main.js",
 	"type": "module",
@@ -12,7 +12,12 @@
 		"version": "node version-bump.mjs && git add manifest.json versions.json",
 		"lint": "eslint ."
 	},
-	"keywords": ["obsidian-plugin", "search", "highlight", "scrollbar"],
+	"keywords": [
+		"obsidian-plugin",
+		"search",
+		"highlight",
+		"scrollbar"
+	],
 	"author": "LexZ",
 	"license": "MIT",
 	"devDependencies": {

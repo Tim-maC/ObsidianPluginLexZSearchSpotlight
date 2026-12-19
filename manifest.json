@@ -1,9 +1,12 @@
 {
 	"id": "lexz-search-spotlight",
 	"name": "Search Spotlight",
-	"version": "0.1.4",
+	"version": "1.0.0",
 	"minAppVersion": "1.15.0",
 	"description": "Highlight every search hit and selected word in a note, mark the hits on a wider scrollbar, and show them in the outline.",
 	"author": "LexZ",
+	"fundingUrl": {
+		"Ko-fi": "https://ko-fi.com/lexzeiner"
+	},
 	"isDesktopOnly": true
 }
