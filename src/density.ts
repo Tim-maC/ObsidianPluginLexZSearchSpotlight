@@ -86,6 +86,24 @@ export function computeMixedBands(sets: readonly (readonly number[])[], trackHei
 		});
 }
 
+/** Smallest thumb length the plugin enforces in styles.css, so the thumb's size is predictable. */
+export const MIN_THUMB = 40;
+
+/**
+ * Where on the scrollbar track (0-1) a point of the content belongs, so that its mark lines up with the
+ * thumb when that point is on screen. A plain y / scrollHeight drifts away from the thumb whenever the thumb
+ * is longer than its proportional size (themes give it a minimum length).
+ * y: offset in the scrolled content; view: visible height (= track length); total: scrollHeight.
+ */
+export function thumbAlignedFraction(y: number, view: number, total: number, minThumb = MIN_THUMB): number {
+	if (view <= 0 || total <= view) return total > 0 ? Math.min(1, Math.max(0, y / total)) : 0;
+	const maxScroll = total - view;
+	const thumb = Math.min(view, Math.max(minThumb, (view * view) / total));
+	const scroll = Math.min(maxScroll, Math.max(0, y - view / 2)); // scroll position that centres the point
+	const pos = (scroll / maxScroll) * (view - thumb) + ((y - scroll) / view) * thumb;
+	return Math.min(1, Math.max(0, pos / view));
+}
+
 /** Blend two "#rrggbb" colours: t = 0 gives a, t = 1 gives b. */
 export function mix(a: string, b: string, t: number): string {
 	const parse = (hex: string) => {

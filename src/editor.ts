@@ -10,6 +10,7 @@ import { SpotlightSettings, effectiveColors } from "./settings";
 import { Hit, MatchOptions, findHitsInFolded, fold, lowerBound } from "./matcher";
 import { findBarQuery } from "./query";
 import { MarkLayer, MarkSet } from "./marks";
+import { thumbAlignedFraction } from "./density";
 
 /** Dispatched by the plugin to make every editor re-read terms and settings. */
 export const refreshEffect = StateEffect.define<null>();
@@ -29,6 +30,8 @@ const selMark = Decoration.mark({ class: "lss-sel-match" });
 /** The selected text itself, coloured like its occurrences (styles.css clears the native selection colour on it). */
 const selSelfMark = Decoration.mark({ class: "lss-sel-match lss-sel-self" });
 const MAX_SELECTION = 500;
+/** Marks hold still while the user scrolls; they are re-measured this long after scrolling stops. */
+const SCROLL_SETTLE_MS = 300;
 
 function selectionTerm(state: EditorState, s: SpotlightSettings): string {
 	const r = state.selection.main;
@@ -52,12 +55,18 @@ export class SpotlightEditor implements PluginValue {
 	/** Folded copies of the note, reused while only the term changes (folding a long note is the costly part). */
 	private folded = new Map<string, { doc: Text; text: string }>();
 	private marks: MarkLayer;
+	private lastScroll = 0;
+	private settleTimer = 0;
+	private readonly onScroll = () => {
+		this.lastScroll = Date.now();
+	};
 
 	constructor(
 		private readonly view: EditorView,
 		private readonly host: SpotlightHost,
 	) {
 		this.marks = new MarkLayer(view.dom, "lss-marks lss-marks-editor");
+		view.scrollDOM.addEventListener("scroll", this.onScroll, { passive: true });
 		this.recompute(true);
 		this.decorations = this.buildDecorations();
 		this.scheduleMarks();
@@ -67,10 +76,14 @@ export class SpotlightEditor implements PluginValue {
 		const force = u.transactions.some((tr) => tr.effects.some((e) => e.is(refreshEffect)));
 		const changed = this.recompute(force || u.docChanged);
 		if (changed || force || u.viewportChanged || u.docChanged) this.decorations = this.buildDecorations();
-		if (changed || force || u.docChanged || u.geometryChanged || u.heightChanged) this.scheduleMarks();
+		if (changed || force || u.docChanged) this.scheduleMarks();
+		// Height estimates of off-screen text get corrected while scrolling: wait until scrolling settles.
+		else if (u.geometryChanged || u.heightChanged) this.scheduleMarksWhenSettled();
 	}
 
 	destroy(): void {
+		this.view.scrollDOM.removeEventListener("scroll", this.onScroll);
+		window.clearTimeout(this.settleTimer);
 		this.marks.destroy();
 		this.folded.clear();
 	}
@@ -143,6 +156,20 @@ export class SpotlightEditor implements PluginValue {
 		return ranges.length ? Decoration.set(ranges, true) : Decoration.none;
 	}
 
+	private scheduleMarksWhenSettled(): void {
+		if (this.settleTimer) return;
+		const check = () => {
+			const idle = Date.now() - this.lastScroll;
+			if (idle < SCROLL_SETTLE_MS) {
+				this.settleTimer = window.setTimeout(check, SCROLL_SETTLE_MS - idle);
+				return;
+			}
+			this.settleTimer = 0;
+			this.scheduleMarks();
+		};
+		this.settleTimer = window.setTimeout(check, SCROLL_SETTLE_MS);
+	}
+
 	private scheduleMarks(): void {
 		this.view.requestMeasure({
 			key: this,
@@ -163,18 +190,17 @@ export class SpotlightEditor implements PluginValue {
 
 		const contentTop = view.documentTop - sd.getBoundingClientRect().top + sd.scrollTop;
 		const total = sd.scrollHeight;
+		const visible = sd.clientHeight;
 		const doc = view.state.doc;
 		const fractions = (hits: Hit[]) => {
 			const out: number[] = [];
-			let lastLine = -1;
-			let lastFrac = 0;
 			for (const h of hits) {
-				const line = doc.lineAt(h.from).number;
-				if (line !== lastLine) {
-					lastLine = line;
-					lastFrac = (contentTop + view.lineBlockAt(h.from).top) / total;
-				}
-				out.push(lastFrac);
+				// A long paragraph is one line that wraps over many rows: place the hit within it by its offset.
+				const block = view.lineBlockAt(h.from);
+				const line = doc.lineAt(h.from);
+				const within = line.length > 0 ? (h.from - line.from) / line.length : 0;
+				const y = contentTop + block.top + block.height * within;
+				out.push(thumbAlignedFraction(y, visible, total));
 			}
 			return out;
 		};

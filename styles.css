@@ -65,6 +65,12 @@ body.lss-square-thumb.styled-scrollbars .workspace-leaf-content[data-type="outli
 	border-radius: var(--lss-thumb-radius);
 }
 
+/* A known minimum thumb length (MIN_THUMB in density.ts), so the marks can line up with the thumb */
+body.styled-scrollbars .markdown-source-view .cm-scroller::-webkit-scrollbar-thumb,
+body.styled-scrollbars .workspace-leaf-content[data-type="outline"] .view-content::-webkit-scrollbar-thumb {
+	min-height: 40px;
+}
+
 /* Hit marks laid over a scrollbar; clicks pass through */
 .lss-marks {
 	position: absolute;

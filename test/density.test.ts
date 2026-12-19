@@ -85,3 +85,21 @@ test("mixed bands share one grid and count each set", () => {
 	assert.deepEqual(b[1]!.counts, [1, 0]);
 	assert.deepEqual(computeMixedBands([[], []], 100, { bandHeight: 4, density: true, fullAt: 3, lightest: 35 }), []);
 });
+
+import { thumbAlignedFraction } from "../src/density.ts";
+test("thumb-aligned marks sit inside the thumb when their point is on screen", () => {
+	const view = 700, total = 20000, minThumb = 40;
+	// top and bottom of the content map to the ends of the track
+	assert.equal(thumbAlignedFraction(0, view, total, minThumb), 0);
+	assert.equal(thumbAlignedFraction(total, view, total, minThumb), 1);
+	// a point 143 px below the top of the viewport, when scrolled to the very end
+	const scroll = total - view, y = scroll + 143;
+	const thumbTop = view - minThumb; // thumb is at the bottom
+	const px = thumbAlignedFraction(y, view, total, minThumb) * view;
+	assert.ok(px >= thumbTop && px <= view, `mark at ${px} should be inside the thumb ${thumbTop}-${view}`);
+	// monotonic
+	let last = -1;
+	for (let y2 = 0; y2 <= total; y2 += 250) { const f = thumbAlignedFraction(y2, view, total, minThumb); assert.ok(f >= last); last = f; }
+	// short content that does not scroll: plain proportion
+	assert.equal(thumbAlignedFraction(50, 700, 600, minThumb), 50 / 600);
+});

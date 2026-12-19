@@ -7,6 +7,7 @@ import { WorkspaceLeaf } from "obsidian";
 import { SpotlightSettings, effectiveColors } from "./settings";
 import { MatchOptions, findHits, fold } from "./matcher";
 import { MarkLayer } from "./marks";
+import { thumbAlignedFraction } from "./density";
 
 const HIGHLIGHT_NAME = "lss-outline";
 
@@ -160,7 +161,8 @@ export class OutlineSpotlight {
 		const fractions: number[] = [];
 		items.forEach((item, i) => {
 			const label = fold(item.headingText ?? item.heading?.heading ?? "", opts);
-			if (needles.some((n) => n && label.includes(n))) fractions.push((i + 0.5) / items.length);
+			const y = ((i + 0.5) / items.length) * content.scrollHeight;
+			if (needles.some((n) => n && label.includes(n))) fractions.push(thumbAlignedFraction(y, content.clientHeight, content.scrollHeight));
 		});
 		if (!fractions.length) return null;
 		const colors = effectiveColors(s);
