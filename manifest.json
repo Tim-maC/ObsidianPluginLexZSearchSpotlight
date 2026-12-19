@@ -5,6 +5,7 @@
 	"minAppVersion": "1.15.0",
 	"description": "Highlight every search hit and selected word in a note, mark the hits on a wider scrollbar, and show them in the outline.",
 	"author": "LexZ",
+	"authorUrl": "https://github.com/Tim-maC",
 	"fundingUrl": {
 		"Ko-fi": "https://ko-fi.com/lexzeiner"
 	},
