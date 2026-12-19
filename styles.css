@@ -10,9 +10,9 @@
 	border-radius: 2px;
 }
 /* The selected text itself: same colour as its occurrences, so the native selection colour is cleared on it */
-.markdown-source-view .cm-content .lss-sel-self::selection,
-.markdown-source-view .cm-content .lss-sel-self *::selection {
-	background-color: transparent !important;
+body .markdown-source-view.mod-cm6 .cm-content .lss-sel-self.lss-sel-match::selection,
+body .markdown-source-view.mod-cm6 .cm-content .lss-sel-self.lss-sel-match *::selection {
+	background-color: transparent;
 }
 
 /* Text that is both a search hit and an occurrence of the selection: one blended colour */
@@ -50,19 +50,19 @@ body.lss-widen-note .markdown-source-view {
 	--scrollbar-width: var(--lss-scrollbar-width);
 }
 body.lss-widen-note.styled-scrollbars .markdown-source-view ::-webkit-scrollbar {
-	width: var(--lss-scrollbar-width) !important;
+	width: var(--lss-scrollbar-width);
 }
 body.lss-widen-outline .workspace-leaf-content[data-type="outline"] {
 	--scrollbar-width: var(--lss-outline-scrollbar-width);
 }
 body.lss-widen-outline.styled-scrollbars .workspace-leaf-content[data-type="outline"] ::-webkit-scrollbar {
-	width: var(--lss-outline-scrollbar-width) !important;
+	width: var(--lss-outline-scrollbar-width);
 }
 
 /* Scrollbar thumb: closer to a rectangle, with slightly rounded corners */
 body.lss-square-thumb.styled-scrollbars .markdown-source-view ::-webkit-scrollbar-thumb,
 body.lss-square-thumb.styled-scrollbars .workspace-leaf-content[data-type="outline"] ::-webkit-scrollbar-thumb {
-	border-radius: var(--lss-thumb-radius) !important;
+	border-radius: var(--lss-thumb-radius);
 }
 
 /* Hit marks laid over a scrollbar; clicks pass through */
@@ -81,8 +81,11 @@ body.lss-square-thumb.styled-scrollbars .workspace-leaf-content[data-type="outli
 }
 
 /* Other plugins that colour selection occurrences on top of ours (currently: Occura's .found-occurrence) */
-body.lss-hide-other-selection .markdown-source-view .found-occurrence {
-	background-color: transparent !important;
+body.lss-hide-other-selection {
+	--occura-highlight-color-occurrences: transparent;
+}
+body.lss-hide-other-selection .markdown-source-view .cm-content .found-occurrence {
+	background-color: transparent;
 }
 
 /* Hex field next to each colour picker in the settings */
@@ -95,12 +98,13 @@ body.lss-hide-other-selection .markdown-source-view .found-occurrence {
 }
 
 /* Obsidian's own highlighting: vault search hits in the opened note */
+/* Obsidian forces this colour through var(--highlight-background), so the plugin changes that variable on the element */
 body.lss-native-vault-off .markdown-source-view .is-flashing {
-	background-color: transparent !important;
+	--highlight-background: transparent;
 	mix-blend-mode: normal;
 }
 body.lss-native-vault-recolour .markdown-source-view .is-flashing {
-	background-color: var(--lss-find-bg) !important;
+	--highlight-background: var(--lss-find-bg);
 	mix-blend-mode: normal;
 }
 
