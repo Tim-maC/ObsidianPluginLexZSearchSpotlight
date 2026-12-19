@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/icon.png" width="160" alt="Search Spotlight icon: a search for &quot;spotlight&quot;, its hits highlighted in the text, and hit marks on a wide scrollbar"></p>
+![Search Spotlight icon: a search for "spotlight", its hits highlighted in the text, and hit marks on a wide scrollbar](docs/icon.png)
 
 # Search Spotlight
 

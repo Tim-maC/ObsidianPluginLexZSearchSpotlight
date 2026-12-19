@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+README: icon at the top. No change to the plugin itself.
+
 ## 1.0.2
 
 - Scrollbar marks now line up with the scrollbar thumb: when a hit is on screen, its mark sits inside the thumb, whatever the thumb's size or theme. Hits inside long wrapped paragraphs are placed where they are in the paragraph, not at its start.

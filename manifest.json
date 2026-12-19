@@ -1,7 +1,7 @@
 {
 	"id": "lexz-search-spotlight",
 	"name": "Search Spotlight",
-	"version": "1.0.2",
+	"version": "1.0.3",
 	"minAppVersion": "1.15.0",
 	"description": "Highlight every search hit and selected word in a note, mark the hits on a wider scrollbar, and show them in the outline.",
 	"author": "LexZ",
