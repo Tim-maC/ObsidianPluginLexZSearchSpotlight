@@ -1,33 +1,74 @@
 # Search Spotlight
 
-An Obsidian plugin that makes search hits easy to see, inspired by the classic Evernote desktop app.
+**See every search hit at once, in the note and on the scrollbar.** Inspired by the classic Evernote desktop app.
 
-- **Every hit, not just the current one.** When you search inside a note (Ctrl+F), every hit in the whole note is highlighted. That includes hits inside words: "siege" also lights up in "besieged". The highlights stay for as long as the term is in the search bar.
-- **Hit marks on a wider scrollbar.** Marks on the scrollbar show where the hits are in the whole note, including parts that are off screen. Where hits pile up, the mark is darker. The scrollbar can be made wider (2× by default) so it is easier to see and grab.
-- **Outline.** Headings in the Outline panel that contain the term are highlighted too, and its scrollbar gets marks. The Outline's own filter box keeps working as before.
-- **Selected text.** Select a word and its other occurrences in the note light up (in orange by default). Optionally they also get scrollbar marks. Where search hits and the selection meet, their colours blend.
-- **Compatibility.** You can leave Obsidian's own vault-search and Outline-filter highlighting as they are, recolour them, or turn them off. You can also let the vault search term drive the highlighting when the note's own search bar is closed.
+Obsidian's in-note search (Ctrl+F) marks only the current hit. Search Spotlight highlights all of them, shows where they are in the whole note with marks on a wider scrollbar, and highlights the term in the Outline too.
 
-Everything has a setting: colours, transparency, match case, ignore accents, scrollbar width, shading, minimum selection length and more.
+![Every hit of "siege" highlighted in the note, inside words too, with the current hit outlined. The Outline highlights the headings that contain it, and both scrollbars carry hit marks, darker where hits cluster.](docs/search-hits.png)
 
-![Every hit of "siege" highlighted in the note and in the Outline, with hit marks on both scrollbars](docs/search-hits.png)
+## Features
 
-![Other occurrences of the selected word "castle" highlighted](docs/selection.png)
+### Every hit, not just the current one
+- Typing in the note's search bar highlights **every hit in the whole note**, for as long as the term is in the bar.
+- **Hits inside words count:** "siege" also lights up in "be**siege**d" and "**Siege**s".
+- By default it **ignores case and accents**: "apercu" finds "aperçu". Both are options.
+- The current hit gets a **contour**. You choose its colour, thickness and style, put it around every hit, or turn it off.
 
-## Install (manual, until it is in the community directory)
+### Hit marks on a wider scrollbar
+- **Marks on the scrollbar** show where the hits are in the whole note, including the parts that are off screen.
+- **Darker where hits cluster**, like a heat map, so you can see at a glance where a term is discussed most.
+- The scrollbar can be **wider**: 2× by default, set separately for notes and the Outline. Its thumb can be **squarer**, with your choice of corner rounding.
 
-1. In your vault, create the folder `.obsidian/plugins/lexz-search-spotlight/`.
-2. Copy `main.js`, `manifest.json` and `styles.css` from a release (or from a build) into it.
-3. In Obsidian: **Settings → Community plugins**, turn on **Search Spotlight**.
+### The Outline joins in
+- Headings that contain the term are highlighted in the Outline panel, and its scrollbar gets marks too.
+- The Outline's own filter box keeps working as before.
+
+### Selected text
+- **Select a word and its other occurrences light up**, in a colour of their own, including the word you selected.
+- **Where a search hit and the selection meet, the colours blend** into one darker mix, in the text and on the scrollbar.
+- Selecting exactly the term you're searching for doesn't highlight it twice.
+
+![Searching "siege" while "besieged" is selected: the occurrences of "besieged" are orange, and the "siege" inside them shows the blended colour.](docs/selection-blend.png)
+
+### Make it yours
+Every part has a setting: colours (with a hex field you can paste into), transparency, match case, accents, contour, scrollbar width and thumb, mark shading, minimum selection length and more. Every setting has a plain description.
+
+![The same note in a dark theme: a dashed contour around every hit, an amber hit colour, and a 3× scrollbar with square corners.](docs/customised-dark.png)
+
+![The settings page.](docs/settings.png)
+
+### Plays well with others
+- **Obsidian's own highlighting:** leave Obsidian's vault-search and Outline-filter highlighting as they are, recolour them to match, or turn them off.
+- **Other plugins:** it can take over from other plugins that colour selected text over its own colour.
+- **Vault search (optional):** the term from the vault search panel can drive the highlighting when the note's own search bar is closed.
+
+## Install
+
+From Obsidian: **Settings → Community plugins → Browse**, search for **Search Spotlight**, then **Install** and **Enable**.
+
+Manually:
+1. Create `.obsidian/plugins/lexz-search-spotlight/` in your vault.
+2. Copy `main.js`, `manifest.json` and `styles.css` from the latest release into it.
+3. Enable the plugin under **Settings → Community plugins**.
 
 Desktop only.
 
 ## Limits
 
-- **Editing view only.** It works in Live Preview and Source mode, not yet in Reading view.
-- **Some blocks in Live Preview aren't highlighted.** Live Preview draws tables and some embeds as separate blocks, so their text is not highlighted. Their hits still get scrollbar marks.
-- **It relies on Obsidian internals.** The in-note search bar, the Outline view and the vault-search view have no public plugin API. The plugin reads them carefully and does nothing rather than break if they change. They were checked against Obsidian 1.15.1.
-- **Turning off vault-search highlighting goes a bit wider.** Obsidian uses the same flash effect when you jump to a heading or block, so that effect is turned off too.
+- **Editing view only.** It works in Live Preview and Source mode, not in Reading view.
+- **Some blocks in Live Preview aren't highlighted.** Live Preview draws tables and some embeds as separate blocks, so text inside them isn't highlighted. Their hits still get scrollbar marks.
+- **It relies on Obsidian internals.** The in-note search bar, the Outline and the vault search have no public plugin API, so the plugin reads them carefully. If an Obsidian update changes them, the plugin does nothing rather than break, and gets a fix.
+- **Turning off vault-search highlighting goes a bit wider.** Obsidian uses the same flash effect when you jump to a heading, so that is turned off too.
+
+## Privacy
+
+No network access, no telemetry, no accounts. Everything happens on your computer.
+
+## Support
+
+Found a bug or have an idea? Open an issue on GitHub.
+
+If Search Spotlight helps you, you can buy me a coffee on [Ko-fi](https://ko-fi.com/lexzeiner). Thank you!
 
 ## Development
 
@@ -37,8 +78,6 @@ Desktop only.
     npm test           # unit tests (node:test)
     npm run lint       # Obsidian's review rules (eslint-plugin-obsidianmd)
     npm run testnotes  # write made-up test notes into ../test-vault
-
-The build copies `main.js`, `manifest.json` and `styles.css` into `../test-vault/.obsidian/plugins/lexz-search-spotlight/`. Set `LSS_PLUGIN_DIR` to copy them somewhere else. Use the Hot-Reload plugin in the test vault to reload after each build.
 
 ## Licence
 
